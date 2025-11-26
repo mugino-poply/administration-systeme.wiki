@@ -1,4 +1,4 @@
-# Rapport Troubleshooting DNS 2
+# Rapport Troubleshooting DNS exercice 2
 
 - Auteur : Hippolyte AMORY
 - Date : 26/11/2025
