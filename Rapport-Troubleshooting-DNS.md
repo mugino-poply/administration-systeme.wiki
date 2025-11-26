@@ -1,7 +1,5 @@
 # < Titre du travail >
 
-[Permalink: < Titre du travail >](#-titre-du-travail-)
-
 - Auteur(s) :
 - Date :
 - Usage des IAGs :
@@ -11,8 +9,6 @@
 ---
 
 ## 1. Bug Report
-
-[Permalink: 1. Bug Report](#1-bug-report)
 
 Un bug report permet à l'utilisateur de documenter un problème afin que ceux qui s'occuperont de le résoudre disposent de suffisamment d'informations pour pouvoir reproduire le bug dans leur propre environnement de test.
 
@@ -26,8 +22,6 @@ Il doit donc contenir les informations suivantes :
 
 ## 2. Collecte des symptômes
 
-[Permalink: 2. Collecte des symptômes](#2-collecte-des-symptômes)
-
 Après la description du bug vient la phase d'enquête. Vous devez récolter un maximum d'indices pour faire la lumière sur le problème rencontré. Pour cela, à vous d'utiliser les bons outils !
 
 Dans ce rapport, pour chaque outil utilisé :
@@ -39,8 +33,6 @@ Dans ce rapport, pour chaque outil utilisé :
 - Indiquez ce que vous déduisez de cet output (comparaison output attendu/output obtenu + analyse)
 
 ### Liste des outils :
-
-[Permalink: Liste des outils :](#liste-des-outils-)
 
 Dans le cadre de ce cours, vous devez autant que possible utiliser systématiquement :
 
@@ -63,8 +55,6 @@ Selon les cas, vous pourriez aussi utiliser :
 
 ## 3. Identification et description du problème
 
-[Permalink: 3. Identification et description du problème](#3-identification-et-description-du-problème)
-
 Sur base de vos indices, vous devriez à présent arriver à comprendre le problème.
 
 1. Décrivez et expliquez, sur base d'une synthèse des indices récoltés et des conclusions que vous en avez tiré, une hypothèse expliquant le bug observé. Il doit y avoir un lien clair entre les indices et l'hypothèse.
@@ -82,8 +72,6 @@ Ici, le lien entre l'indice observé et l'hypothèse est assez évident.
 ---
 
 ## 4. Proposition de solution
-
-[Permalink: 4. Proposition de solution](#4-proposition-de-solution)
 
 Une fois le problème identifié, il faut le corriger.
 
