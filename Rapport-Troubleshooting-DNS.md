@@ -1,10 +1,8 @@
-# < Titre du travail >
+# Rapport Troubleshooting DNS 2
 
-- Auteur(s) :
-- Date :
-- Usage des IAGs :
-
-**Note** : Si vous utilisez une IAG pour autre chose que la correction orthographique ou la formulation (ex : rédaction, aide à la résolution de problème, ...), vous devez insérer à la fin de votre rapport un compte-rendu de cet usage (ex : prompts + réponses).
+- Auteur : Hippolyte AMORY
+- Date : 26/11/2025
+- Usage des IAGs : Non
 
 ---
 
@@ -18,64 +16,68 @@ Il doit donc contenir les informations suivantes :
 - Les circonstances dans lesquelles le bug s'est produit (quelles étapes pour arriver au bug ? Quels inputs ?)
 - Le bug observé : description du résultat obtenu par rapport au résultat normalement attendu.
 
+Le bug se produit sur une machine sous Ubuntu 20.04.6 LTS dans GNS3.
+J'ai essayé de ping www.google.com tout se passe bien, mais lorsque j'essaye de ping www.woodytoys.lab j'ai l'output suivant: "ping: www.woodytoys.lab: Name or service not known". Je suis normalement censé pouvoir ping normalement.
+
 ---
 
 ## 2. Collecte des symptômes
 
-Après la description du bug vient la phase d'enquête. Vous devez récolter un maximum d'indices pour faire la lumière sur le problème rencontré. Pour cela, à vous d'utiliser les bons outils !
+Je commence par faire un dig @192.168.0.2
 
-Dans ce rapport, pour chaque outil utilisé :
+[image dig]
 
-- Nommez-le
-- Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres
-- Indiquez quel serait le résultat que vous obtiendriez en situation normale (= output attendu)
-- Donnez l'output obtenu (screenshot ou output textuel selon les circonstances)
-- Indiquez ce que vous déduisez de cet output (comparaison output attendu/output obtenu + analyse)
+Tout semble normal. Je vais donc ensuite voir les logs du résolveur, qui s'affichent en console car j'avais lancé named avec le paramètre -g.
 
-### Liste des outils :
+[image logs res]
 
-Dans le cadre de ce cours, vous devez autant que possible utiliser systématiquement :
+J'y constate une erreur: "network unreachable resolving 'www.woodytoys.lab' ... "
 
-- Wireshark,
-- netstat,
-- les logs du/des services concernés
+Je décide ensuite de lancer la commande "named-checkconf" sur le résolveur. Je constate que l'ouptut est le suivant: "inherited 'forward first;' for rfc1918 zone '0.168.192.in-addr.arpa' - did you want 'forward only;'?"
 
-Selon les cas, vous pourriez aussi utiliser :
+[image named-checkconf]
 
-- ping,
-- traceroute,
-- ip a,
-- dig/nslookup,
-- affichage de fichiers systèmes,
-- nmap, ...
+Cela concerne les requêtes inverses, mais il y a également un soucis pour les requêtes directes, donc je vais approfondir encore.
 
-**Note** : Au stade actuel, vous **ne devez toujours pas** aller **examiner les fichiers de configuration**. Ce sont vos déductions qui vous indiqueront où regarder dans les configs.
+Je lance alors une capture Wireshark entre le switch et le résolveur.
+
+[image trace Wireshark]
+
+On observe que le résolveur a l'erreur "port unreachable", quand il essaie de joindre le SOA. Le fichier de configuration "named.conf" est probablement mal configuré, car c'est là qu'on rend les ports accessibles ou non.
 
 ---
 
 ## 3. Identification et description du problème
 
-Sur base de vos indices, vous devriez à présent arriver à comprendre le problème.
+Je vais voir dans le fichier de configuration du résolveur.
 
-1. Décrivez et expliquez, sur base d'une synthèse des indices récoltés et des conclusions que vous en avez tiré, une hypothèse expliquant le bug observé. Il doit y avoir un lien clair entre les indices et l'hypothèse.
+[image named.conf resolv]
 
-Exemple fictif et non technique :
+Première erreur: empêche la résolution DNS inverse, car les requêtes sont mal redirigées.
 
-- Mon "bug" est la disparition du chocolat de l'armoire à friandise alors qu'il y avait une tablette complète une heure plus tôt.
-- J'investigue et récolte un indice : mon fils a du chocolat sur le visage
-- Hypothèse : mon fils a mangé le chocolat.
+[image named.conf soa]
 
-Ici, le lien entre l'indice observé et l'hypothèse est assez évident.
+Deuxième erreur: Le port d'écoute est configuré sur 127.0.0.1, alors que la requête venait du résolveur sur "192.168.0.2". Le SOA rejette donc la requête.
 
-2. Votre hypothèse devrait vous indiquer une erreur probable dans les configurations. Allez à présent vérifier dans les fichiers de configuration si elle est correcte.
 
 ---
 
 ## 4. Proposition de solution
 
-Une fois le problème identifié, il faut le corriger.
+### Changements à effectuer: 
+* Premier problème : ajouter "forward only;" dans la zone "0.168.192.in-addr.arpa" du fichier named.conf du résolveur.
 
-- Expliquez les changements effectués pour rétablir l'état attendu du système.
-- Validez votre résolution :
-  - donnez les commandes à utiliser pour prouver que le bug est résolu.
-  - montrer une preuve (screenshot) que c'est bien le cas
+[image named.conf résolveur résolu]
+
+* Deuxième problème : mettre 192.168.0.2 ou any dans les accolades du "listen-on" à la place de 127.0.0.1
+
+[image named.conf soa résolu]
+
+### Preuve que le problème est résolu
+* Premier problème : on fait un dig -x 192.168.0.4
+
+[image dig]
+
+* Deuxième problème : on fait un ping sur l'intranet, et sur internet pour être sur que tout fonctionne.
+
+[image pings]
