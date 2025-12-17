@@ -19,9 +19,9 @@ Je me connecte à l'utilisateur toto sur le poste « direction », et à l'utili
 
 Lorsque je lance depuis le compte toto la commande
 
-"""bash
+```bash
 mutt
-"""
+```
 
 et que j'essaye d'envoyer un mail à tutu, j'ai le message d'erreur suivant:
 
