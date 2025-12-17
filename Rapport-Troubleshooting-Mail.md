@@ -44,7 +44,7 @@ SMTP session failed: 554 5.7.1 <toto@woodytoys.lab>: Recipient address rejected:
 1. Je lance la commande ```mutt```
 2. ```m``` pour écrire un mail
 3. Destinataire: tutu@woodytoys.lab
-4. Je rempli le sujet + le corps du mail
+4. Je remplis le sujet + le corps du mail
 5. ```y``` pour envoyer le mail
 
 **Output attendu en situation normale:** mutt établit une session SMTP avec mail.woodytoys.lab (port 25), envoie le message, puis affiche quelque chose du genre « Mail sent. ». Le destinataire reçoit ensuite le mail dans sa boîte
