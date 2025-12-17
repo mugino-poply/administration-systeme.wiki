@@ -23,16 +23,10 @@ Lorsque je lance depuis le compte toto la commande
 mutt
 """
 
-j'ai un premier message d'erreur qui s'affiche:
+et que j'essaye d'envoyer un mail à tutu, j'ai le message d'erreur suivant:
 
 """bash
-Could not connect to mail.woodytoys.lab (Connection refused).
-"""
-
-Ensuite, lorsque j'essaye d'envoyer un mail à tutu, j'ai le message d'erreur suivant:
-
-"""bash
-SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
+SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected: Access denied
 """
 
 (image mutt fail)
@@ -48,28 +42,7 @@ SMTP session failed: 554 5.7.1 <toto@woodytoys.lab>: Recipient address rejected:
 
 ## 2. Collecte des symptômes
 
-### Outil 1: mutt (client mail texte)
-
-
-**Machine:** poste directeur (connecté avec toto).
-
-**Commande:**
-"""bash
-mutt
-"""
-
-**Output attendu en situation normale:** mutt se lance, se connecte au serveur de boîtes (IMAP/POP), et affiche la liste des mails dans la boîte de l’utilisateur.
-
-**Output obtenu:**
-
-"""bash
-Could not connect to mail.woodytoys.lab (Connection refused).
-"""
-
-**Déduction:** Le client essaie de joindre mail.woodytoys.lab sur un port, mais la connexion TCP est refusée.
-
-
-### Outil 2: mutt (envoi SMTP)
+### Outil 1: mutt (envoi SMTP)
 
 **Machine:** poste directeur (connecté avec toto).
 
@@ -94,7 +67,7 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 * le dialogue SMTP a commencé correctement
 
 
-### Outil 3 : Wireshark
+### Outil 2 : Wireshark
 
 **Machine:** écoute entre le poste du directeur et le serveur mail
 
@@ -115,7 +88,7 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 **Déduction:** le dialogue SMTP a bien débuté correctement, comme déduit avec """mutt""" au point précédent.
 
 
-### Outil 4 : netstat
+### Outil 3 : netstat
 
 **Machine:** serveur mail
 
@@ -128,7 +101,7 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 **Déduction:** le service SMTP écoute bien partout sur le port 25, ce n'est donc pas ça le problème.
  
 
-### Outil 5 : les logs
+### Outil 4 : les logs
 
 **Machine:** mail
 
@@ -151,7 +124,29 @@ Dec 17 17:12:48 mail postfix/smtpd[888]: NOQUEUE: reject: RCPT from unknown[192.
 
 ## 3. Identification et description du problème
 
-TBW
+### Synthèse des indices
+
+* Le réseau fonctionne (connexion TCP au port 25 OK)
+* Le serveur SMTP répond
+* Ce qu’il refuse, ce n’est pas la connexion, mais le destinataire local tutu@woodytoys.lab / toto@woodytoys.lab, avec « Access denied »
+
+### Hypothèse
+
+Le serveur Postfix n’accepte pas les adresses tutu@woodytoys.lab et toto@woodytoys.lab comme destinataires locaux, probablement dû à un problème de configuration.
+
+**Liens avec les indices:**
+* Dans les logs, le client sont vus comme unknown[192.168.0.10] et unknown[192.168.0.11]. Postfix les voit comme externes.
+* Le message """554 5.7.1 ... Recipient address rejected: Access denied""" montre que Postfix refuse la commande RCPT TO pour ces adresses précises
+
+### Vérification
+
+(image main.cf postfix)
+
+Je constate ici que dans la ligne 
+"""bash
+mynetworks = 182.168.0.0/24 127.0.0.0/8 [::1]/128
+"""
+on devrait avoir 192.168.0.0/24, et qu'on a 182.168.0.0/24
 
 ---
 
@@ -159,8 +154,19 @@ TBW
 
 ### Changements à effectuer: 
 
-TBW
+On remplace la ligne 
+"""bash
+mynetworks = 182.168.0.0/24 127.0.0.0/8 [::1]/128
+"""
+par la ligne
+"""bash
+mynetworks = 192.168.0.0/24 127.0.0.0/8 [::1]/128
+"""
+
+(image main.cf corrigée)
 
 ### Preuve que le problème est résolu
 
-TBW
+(image mail en envoi)
+(image mail envoyé)
+(image mail reçu)
