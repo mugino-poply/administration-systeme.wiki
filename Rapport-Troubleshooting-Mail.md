@@ -25,18 +25,17 @@ mutt
 
 et que j'essaye d'envoyer un mail à tutu, j'ai le message d'erreur suivant:
 
-"""bash
+```bash
 SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected: Access denied
-"""
+```
 
 (image mutt fail)
 
 Je décide alors d'effectuer les mêmes opérations sur la machine tutu. Même chose.
 
-"""bash
+```bash
 SMTP session failed: 554 5.7.1 <toto@woodytoys.lab>: Recipient address rejected: Access denied
-
-"""
+```
 
 ---
 
@@ -48,19 +47,19 @@ SMTP session failed: 554 5.7.1 <toto@woodytoys.lab>: Recipient address rejected:
 
 **Etapes:**
 
-1. Je lance la commande """mutt"""
-2. """m""" pour écrire un mail
+1. Je lance la commande ```mutt```
+2. ```m``` pour écrire un mail
 3. Destinataire: tutu@woodytoys.lab
 4. Je rempli le sujet + le corps du mail
-5. """y""" pour envoyer le mail
+5. ```y``` pour envoyer le mail
 
 **Output attendu en situation normale:** mutt établit une session SMTP avec mail.woodytoys.lab (port 25), envoie le message, puis affiche quelque chose du genre « Mail sent. ». Le destinataire reçoit ensuite le mail dans sa boîte
 
 **Output obtenu:**
 
-"""bash
+```bash
 SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected: Access denied
-"""
+```
 
 **Déduction:** Le message d'erreur est une réponse du serveur à la commande RCPT TO, donc:
 * mutt a réussi à ouvrir une connexion TCP vers mail.woodytoys.lab sur le port SMTP (sinon je n’aurais pas de code SMTP du tout)
@@ -71,7 +70,7 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 
 **Machine:** écoute entre le poste du directeur et le serveur mail
 
-**Filtre:** """tcp.port==25"""
+**Filtre:** ```tcp.port==25```
 
 **Output attendu:** séquence HELO/EHLO; MAIL FROM; RCPT TO; DATA
 
@@ -81,9 +80,9 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 
 Je constate que la séquence s'arrête après la trame du RCPT TO (trame 33), pour laquelle je reçois la réponse suivante (trame 34)
 
-"""bash
+```bash
 SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected: Access denied
-"""
+```
 
 **Déduction:** le dialogue SMTP a bien débuté correctement, comme déduit avec """mutt""" au point précédent.
 
@@ -92,7 +91,7 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 
 **Machine:** serveur mail
 
-**Commande:** """netstat -nlptu"""
+**Commande:** ```netstat -nlptu```
 
 **Output attendu = output obtenu :**
 
@@ -105,7 +104,7 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 
 **Machine:** mail
 
-**Commande:** """tail -f /var/log/postfix.log"""
+**Commande:** ```tail -f /var/log/postfix.log```
 
 **Output attendu:** entrée de log montrant une connexion depuis le client et un status=sent
 
@@ -114,9 +113,9 @@ SMTP session failed: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected:
 (image logs mail)
 On constate la ligne suivante:
 
-"""bash
+```bash
 Dec 17 17:12:48 mail postfix/smtpd[888]: NOQUEUE: reject: RCPT from unknown[192.168.0.11]: 554 5.7.1 <tutu@woodytoys.lab>: Recipient address rejected: Access denied; from=<toto@woodytoys.lab> to=<tutu@woodytoys.lab> proto=SMTP helo=<directeur.woodytoys.lab>
-"""
+```
 
 **Déduction:** NOQUEUE signifie que le message est refusé avant d'entrer dans la file, aucune livraison du mail n'est tentée.
 
@@ -136,16 +135,16 @@ Le serveur Postfix n’accepte pas les adresses tutu@woodytoys.lab et toto@woody
 
 **Liens avec les indices:**
 * Dans les logs, le client sont vus comme unknown[192.168.0.10] et unknown[192.168.0.11]. Postfix les voit comme externes.
-* Le message """554 5.7.1 ... Recipient address rejected: Access denied""" montre que Postfix refuse la commande RCPT TO pour ces adresses précises
+* Le message ```554 5.7.1 ... Recipient address rejected: Access denied``` montre que Postfix refuse la commande RCPT TO pour ces adresses précises
 
 ### Vérification
 
 (image main.cf postfix)
 
 Je constate ici que dans la ligne 
-"""bash
+```bash
 mynetworks = 182.168.0.0/24 127.0.0.0/8 [::1]/128
-"""
+```
 on devrait avoir 192.168.0.0/24, et qu'on a 182.168.0.0/24
 
 ---
@@ -155,13 +154,13 @@ on devrait avoir 192.168.0.0/24, et qu'on a 182.168.0.0/24
 ### Changements à effectuer: 
 
 On remplace la ligne 
-"""bash
+```bash
 mynetworks = 182.168.0.0/24 127.0.0.0/8 [::1]/128
-"""
+```
 par la ligne
-"""bash
+```bash
 mynetworks = 192.168.0.0/24 127.0.0.0/8 [::1]/128
-"""
+```
 
 (image main.cf corrigée)
 
