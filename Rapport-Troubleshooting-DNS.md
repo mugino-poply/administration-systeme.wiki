@@ -32,6 +32,7 @@ Je commence par faire un ```dig @192.168.0.2``` (adresse du résolveur)
 Quelque chose est étrange: on peut voir dans la section authority que le SOA est un root server, or le SOA est interne. 
 
 
+
 Je vais ensuite voir les logs du résolveur, qui s'affichent en console car j'avais lancé ```named``` avec le paramètre -g.
 
 
@@ -86,7 +87,7 @@ Deuxième erreur: dans la section ```listen-on``` qui définit les interfaces su
 ## 4. Proposition de solution
 
 ### Changements à effectuer: 
-* Premier problème : ajouter "forward only;" dans la zone "0.168.192.in-addr.arpa" du fichier named.conf du résolveur.
+* Premier problème : ajouter ```forward only;``` dans la zone ```0.168.192.in-addr.arpa``` du fichier named.conf du résolveur.
 
 <img width="1114" height="822" alt="Capture d’écran 2025-11-26 à 18 24 24" src="https://github.com/user-attachments/assets/df6507ec-e333-47bc-bfef-e9b7a07a3b60" />
 
