@@ -16,7 +16,7 @@ J'ai essayé de ping www.google.com tout se passe bien, mais lorsque j'essaye de
 ```bash
 ping: www.woodytoys.lab: Name or service not known
 ```
-Je suis normalement censé pouvoir ping normalement.
+Je suis censé pouvoir ping normalement.
 
 ---
 
