@@ -72,7 +72,7 @@ Première erreur: empêche la résolution DNS inverse, car les requêtes sont ma
 <img width="1043" height="663" alt="Capture d’écran 2025-11-26 à 18 12 16" src="https://github.com/user-attachments/assets/12718690-bb70-4a4f-8d1f-2457185e360a" />
 
 
-Deuxième erreur: dans la section ```listen-on``` qui définit les adresses IP locales sur lesquelles le serveur DNS accepte les requêtes, on remarque que seule l'adresse de loopback du DNS (127.0.0.1) est présente, alors que la requête vient de l'adresse ```192.168.0.2```. Le SOA rejette donc la requête.
+Deuxième erreur: dans la section ```listen-on``` qui définit les interfaces sur lesquelles le serveur DNS accepte les requêtes, on remarque que seule l'adresse de loopback du DNS (127.0.0.1) est présente, alors que la requête vient de l'adresse ```192.168.0.2```. Le SOA rejette donc la requête.
 
 
 ---
